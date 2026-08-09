@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CiberAgencia · Laboratorio de Seguridad Digital</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Work+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-void:#12151b;
+    --paper:#e9e0c9;
+    --paper-dark:#d8cba4;
+    --paper-line:#c7b98a;
+    --ink:#211f16;
+    --ink-soft:#4a4636;
+    --stamp-red:#a8342b;
+    --stamp-red-dark:#7d2620;
+    --amber:#c98a2e;
+    --thread:#8f3530;
+    --safe:#3c6b4c;
+    --safe-dark:#2a4c36;
+    --steel:#5b6b78;
+    --shadow: 0 10px 30px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(ellipse at top left, #1c212a 0%, var(--bg-void) 55%),
+      repeating-linear-gradient(0deg, rgba(255,255,255,.015) 0px, rgba(255,255,255,.015) 1px, transparent 1px, transparent 3px);
+    color:var(--paper);
+    font-family:'Work Sans', sans-serif;
+    min-height:100vh;
+    padding:28px 16px 60px;
+  }
+  .wrap{max-width:960px;margin:0 auto;}
+
+  /* ===== Header: case file cover ===== */
+  .cover{
+    background:var(--paper);
+    color:var(--ink);
+    border-radius:2px;
+    padding:26px 28px 20px;
+    box-shadow:var(--shadow);
+    position:relative;
+    transform:rotate(-0.4deg);
+    border:1px solid var(--paper-line);
+  }
+  .cover::before{
+    content:"";
+    position:absolute;top:14px;right:18px;
+    width:92px;height:92px;
+    border:4px solid var(--stamp-red);
+    border-radius:50%;
+    transform:rotate(-18deg);
+    opacity:.75;
+  }
+  .cover::after{
+    content:"CONFIDENCIAL";
+    position:absolute;top:44px;right:18px;width:92px;
+    text-align:center;font-family:'Special Elite',monospace;
+    font-size:10px;letter-spacing:1px;color:var(--stamp-red);
+    transform:rotate(-18deg);opacity:.75;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;letter-spacing:3px;text-transform:uppercase;
+    color:var(--ink-soft);margin:0 0 6px;
+  }
+  h1{
+    font-family:'Special Elite',monospace;
+    font-size:clamp(26px,4.5vw,38px);
+    margin:0 0 10px;
+    line-height:1.15;
+  }
+  .cover p.desc{margin:0;max-width:66ch;line-height:1.55;color:var(--ink-soft);}
+  .badges{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;}
+  .badge{
+    font-family:'JetBrains Mono',monospace;font-size:11px;
+    border:1px solid var(--ink-soft);border-radius:20px;
+    padding:5px 12px;color:var(--ink-soft);transition:all .2s ease;
+  }
+  .badge.done{border-color:var(--safe-dark);color:var(--safe-dark);background:rgba(60,107,76,.1);}
+
+  /* ===== Folder tabs nav ===== */
+  nav{display:flex;gap:6px;margin:22px 0 0;padding-left:10px;}
+  .tab{
+    font-family:'Special Elite',monospace;
+    font-size:13px;
+    background:var(--paper-dark);
+    color:var(--ink-soft);
+    border:1px solid var(--paper-line);
+    border-bottom:none;
+    padding:10px 16px 12px;
+    border-radius:8px 8px 0 0;
+    cursor:pointer;
+    transform:translateY(6px);
+    transition:transform .15s ease, background .15s ease, color .15s ease;
+    opacity:.75;
+  }
+  .tab:hover{opacity:1;}
+  .tab.active{
+    background:var(--paper);
+    color:var(--ink);
+    transform:translateY(0);
+    opacity:1;
+    box-shadow:0 -2px 10px rgba(0,0,0,.15);
+  }
+
+  /* ===== Content panels ===== */
+  .panel{
+    display:none;
+    background:var(--paper);
+    color:var(--ink);
+    border-radius:0 10px 10px 10px;
+    padding:26px 28px 32px;
+    box-shadow:var(--shadow);
+    border:1px solid var(--paper-line);
+  }
+  .panel.active{display:block;}
+  .panel h2{
+    font-family:'Special Elite',monospace;
+    font-size:21px;margin:0 0 4px;
+  }
+  .panel h3.sec{
+    font-family:'Special Elite',monospace;font-size:15px;
+    margin:28px 0 6px;padding-top:18px;border-top:1px dashed var(--paper-line);
+  }
+  .panel .sub{color:var(--ink-soft);margin:0 0 22px;line-height:1.5;max-width:70ch;}
+  .note{
+    font-family:'JetBrains Mono',monospace;font-size:11.5px;
+    background:rgba(168,52,43,.08);border-left:3px solid var(--stamp-red);
+    padding:8px 12px;color:var(--stamp-red-dark);margin-bottom:20px;line-height:1.5;
+  }
+  .callout{
+    font-size:12.5px;line-height:1.6;background:rgba(201,138,46,.12);
+    border-left:3px solid var(--amber);padding:10px 14px;margin-top:14px;color:var(--ink);
+  }
+
+  /* ===== Module 1: passwords ===== */
+  .pw-input-row{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;}
+  #pwInput{
+    flex:1;min-width:220px;
+    font-family:'JetBrains Mono',monospace;font-size:16px;
+    padding:12px 14px;border:2px solid var(--ink);border-radius:6px;
+    background:#fffdf6;color:var(--ink);
+  }
+  .pw-toggle, .pw-gen{
+    font-family:'JetBrains Mono',monospace;font-size:12px;
+    background:var(--paper-dark);border:1px solid var(--ink-soft);border-radius:6px;
+    padding:0 14px;cursor:pointer;color:var(--ink);
+  }
+  .meter-shell{
+    height:14px;background:var(--paper-dark);border-radius:8px;overflow:hidden;
+    border:1px solid var(--paper-line);margin-bottom:8px;
+  }
+  .meter-fill{height:100%;width:0%;transition:width .25s ease, background .25s ease;}
+  .meter-label{
+    display:flex;justify-content:space-between;align-items:center;
+    font-family:'Special Elite',monospace;font-size:14px;margin-bottom:6px;
+  }
+  .formula{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-soft);margin-bottom:20px;}
+  .checks{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;margin-bottom:22px;}
+  .check-item{font-family:'JetBrains Mono',monospace;font-size:12.5px;display:flex;gap:8px;align-items:baseline;}
+  .check-item .mark{width:16px;flex:none;}
+  .ok{color:var(--safe-dark);}
+  .bad{color:var(--stamp-red-dark);}
+  .crack-times{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:6px;}
+  .crack-card{background:var(--paper-dark);border-radius:6px;padding:14px;border:1px solid var(--paper-line);}
+  .crack-card .k{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--ink-soft);letter-spacing:1px;text-transform:uppercase;}
+  .crack-card .v{font-family:'Special Elite',monospace;font-size:18px;margin-top:4px;}
+  .gen-box{
+    display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+    background:var(--paper-dark);border:1px solid var(--paper-line);border-radius:6px;padding:14px;margin-top:6px;
+  }
+  #genOut{font-family:'JetBrains Mono',monospace;font-size:15px;background:#fffdf6;padding:8px 12px;border-radius:5px;border:1px solid var(--paper-line);flex:1;min-width:180px;}
+  #copyMsg{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--safe-dark);opacity:0;transition:opacity .3s;}
+  @media(max-width:520px){.checks,.crack-times{grid-template-columns:1fr;}}
+
+  /* ===== Module 2: phishing ===== */
+  .score-bar{
+    display:flex;justify-content:space-between;align-items:center;
+    font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--ink-soft);
+    margin-bottom:16px;border-bottom:1px dashed var(--paper-line);padding-bottom:10px;
+  }
+  #resetPhish{
+    font-family:'JetBrains Mono',monospace;font-size:11px;background:none;border:1px solid var(--ink-soft);
+    border-radius:5px;padding:4px 10px;cursor:pointer;color:var(--ink-soft);
+  }
+  .tag{
+    display:inline-block;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.5px;
+    background:var(--steel);color:#fff;padding:2px 8px;border-radius:10px;margin-bottom:8px;opacity:.85;
+  }
+  .mail-card{
+    background:#fffdf6;border:1px solid var(--paper-line);border-radius:6px;
+    padding:16px 18px;margin-bottom:18px;position:relative;
+    box-shadow:0 3px 10px rgba(0,0,0,.08);
+  }
+  .mail-head{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink-soft);margin-bottom:10px;line-height:1.7;}
+  .mail-head b{color:var(--ink);}
+  .mail-subject{font-weight:700;margin-bottom:8px;font-size:15px;}
+  .mail-body{font-size:13.5px;line-height:1.6;color:var(--ink);margin-bottom:10px;}
+  .mail-link{font-family:'JetBrains Mono',monospace;font-size:12px;color:#1a4fa0;text-decoration:underline;word-break:break-all;}
+  .mail-actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;}
+  .btn{
+    font-family:'Special Elite',monospace;font-size:13px;
+    border-radius:6px;padding:9px 16px;cursor:pointer;border:2px solid var(--ink);
+    background:var(--paper);color:var(--ink);transition:transform .1s ease;
+  }
+  .btn:hover{transform:translateY(-1px);}
+  .btn:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+  .btn.danger{border-color:var(--stamp-red);color:var(--stamp-red-dark);}
+  .btn.safe{border-color:var(--safe);color:var(--safe-dark);}
+  .btn.small{font-size:11px;padding:6px 12px;}
+  .verdict{margin-top:14px;padding:12px 14px;border-radius:6px;font-size:13px;line-height:1.6;display:none;}
+  .verdict.show{display:block;}
+  .verdict.correct{background:rgba(60,107,76,.12);border-left:3px solid var(--safe);}
+  .verdict.wrong{background:rgba(168,52,43,.1);border-left:3px solid var(--stamp-red);}
+  .verdict ul{margin:8px 0 0;padding-left:18px;}
+  .stamp{
+    position:absolute;top:14px;right:16px;
+    font-family:'Special Elite',monospace;font-size:13px;
+    padding:4px 10px;border:2px solid;border-radius:4px;transform:rotate(-6deg);
+    display:none;letter-spacing:1px;
+  }
+  .stamp.show{display:inline-block;}
+  .stamp.phish{color:var(--stamp-red);border-color:var(--stamp-red);}
+  .stamp.legit{color:var(--safe-dark);border-color:var(--safe-dark);}
+
+  /* URL anatomy tool */
+  .url-tool{background:var(--paper-dark);border:1px solid var(--paper-line);border-radius:8px;padding:18px;margin-bottom:6px;}
+  .url-toggle{display:flex;gap:8px;margin-bottom:16px;}
+  .url-display{
+    font-family:'JetBrains Mono',monospace;font-size:14px;background:#fffdf6;
+    border:1px solid var(--paper-line);border-radius:6px;padding:12px;line-height:2.2;word-break:break-all;
+  }
+  .url-part{padding:2px 3px;border-radius:3px;cursor:help;border-bottom:2px dotted transparent;}
+  .part-protocol{background:rgba(91,107,120,.18);}
+  .part-sub{background:rgba(201,138,46,.25);}
+  .part-domain-ok{background:rgba(60,107,76,.25);}
+  .part-domain-bad{background:rgba(168,52,43,.22);}
+  .part-tld{background:rgba(91,107,120,.18);}
+  .part-path{color:var(--ink-soft);}
+  .url-legend{margin-top:12px;font-size:12px;line-height:1.7;color:var(--ink-soft);}
+  .url-legend b{color:var(--ink);}
+
+  /* ===== Module 3: auth ===== */
+  .factor-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:10px;}
+  .factor-card{background:var(--paper-dark);border:1px solid var(--paper-line);border-radius:8px;padding:16px;text-align:center;}
+  .factor-card .ico{font-size:26px;margin-bottom:8px;}
+  .factor-card h3{font-family:'Special Elite',monospace;font-size:13.5px;margin:0 0 6px;}
+  .factor-card p{font-size:11.5px;color:var(--ink-soft);margin:0;line-height:1.5;}
+  @media(max-width:600px){.factor-grid{grid-template-columns:1fr;}}
+
+  .demo-box{background:#fffdf6;border:1px solid var(--paper-line);border-radius:8px;padding:20px;margin-bottom:10px;}
+  .steps{display:flex;gap:6px;margin-bottom:18px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-soft);}
+  .steps .step{flex:1;text-align:center;padding:6px 4px;border-bottom:3px solid var(--paper-dark);}
+  .steps .step.active{color:var(--ink);border-color:var(--amber);font-weight:700;}
+  .steps .step.done{color:var(--safe-dark);border-color:var(--safe);}
+  .demo-input{
+    font-family:'JetBrains Mono',monospace;font-size:15px;padding:10px 12px;
+    border:2px solid var(--ink);border-radius:6px;width:100%;max-width:280px;
+    background:#fffdf6;color:var(--ink);margin-bottom:12px;
+  }
+  .phone-mock{width:150px;background:var(--ink);color:#e9e0c9;border-radius:16px;padding:16px 12px;margin:10px 0 16px;font-family:'JetBrains Mono',monospace;text-align:center;}
+  .phone-mock .code{font-size:24px;letter-spacing:4px;margin:8px 0;color:var(--amber);}
+  .phone-mock .timer{font-size:11px;color:#9aa5ab;}
+  .demo-msg{font-size:13px;line-height:1.6;padding:12px 14px;border-radius:6px;margin-top:12px;display:none;}
+  .demo-msg.show{display:block;}
+  .demo-msg.ok{background:rgba(60,107,76,.12);border-left:3px solid var(--safe);}
+  .demo-msg.err{background:rgba(168,52,43,.1);border-left:3px solid var(--stamp-red);}
+
+  .scenario{background:var(--paper-dark);border:1px solid var(--paper-line);border-radius:8px;padding:16px;margin-bottom:14px;}
+  .scenario .ctx{font-size:13px;margin-bottom:12px;line-height:1.5;}
+  .scenario .opts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+  .scenario .opts button{
+    font-family:'JetBrains Mono',monospace;font-size:11.5px;background:#fffdf6;
+    border:1px solid var(--ink-soft);border-radius:5px;padding:7px 12px;cursor:pointer;color:var(--ink);
+  }
+  .scenario .opts button.picked-best{border-color:var(--safe);background:rgba(60,107,76,.15);}
+  .scenario .opts button.picked-ok{border-color:var(--amber);background:rgba(201,138,46,.15);}
+  .scenario .fb{font-size:12.5px;line-height:1.6;display:none;padding:10px 12px;border-radius:6px;background:#fffdf6;border-left:3px solid var(--amber);}
+  .scenario .fb.show{display:block;}
+
+  table.cmp{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px;}
+  table.cmp th, table.cmp td{border:1px solid var(--paper-line);padding:9px 10px;text-align:left;vertical-align:top;}
+  table.cmp th{background:var(--paper-dark);font-family:'Special Elite',monospace;font-size:12px;}
+
+  footer{text-align:center;font-family:'JetBrains Mono',monospace;font-size:11px;color:#6b7580;margin-top:26px;line-height:1.7;}
+
+  /* ===== Module 4: summary ===== */
+  .summary-fields{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end;margin-bottom:22px;
+    border-bottom:1px dashed var(--paper-line);padding-bottom:18px;}
+  .summary-fields label{display:flex;flex-direction:column;gap:6px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-soft);}
+  .summary-fields input{font-family:'Work Sans',sans-serif;font-size:14px;padding:8px 10px;border:1px solid var(--ink-soft);border-radius:5px;background:#fffdf6;color:var(--ink);min-width:180px;}
+  .sum-date{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ink-soft);padding-bottom:8px;}
+  .sum-cards{display:flex;flex-direction:column;gap:12px;margin-bottom:20px;}
+  .sum-card{display:flex;gap:14px;align-items:flex-start;background:var(--paper-dark);border:1px solid var(--paper-line);
+    border-left:4px solid var(--steel);border-radius:6px;padding:14px 16px;}
+  .sum-card.pending{border-left-color:var(--steel);}
+  .sum-card.complete{border-left-color:var(--safe);}
+  .sum-ico{font-size:22px;}
+  .sum-title{font-family:'Special Elite',monospace;font-size:14px;margin-bottom:4px;}
+  .sum-detail{font-size:12.5px;color:var(--ink-soft);line-height:1.5;}
+  .sum-overall{font-family:'Special Elite',monospace;font-size:16px;margin-bottom:20px;}
+
+  @media print{
+    body{background:#fff;padding:0;}
+    nav, .badges, footer, #printBtn{display:none !important;}
+    .cover{box-shadow:none;transform:none;}
+    .panel{display:none !important;box-shadow:none;border:none;}
+    #panel-resumen{display:block !important;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="cover">
+    <p class="eyebrow">CiberAgencia · Expediente 01-A</p>
+    <h1>Laboratorio de Seguridad Digital</h1>
+    <p class="desc">Tres estaciones de entrenamiento para poner a prueba contraseñas, reconocer intentos de phishing y entender la autenticación en dos pasos. Todo se procesa en este navegador — nada se envía a ningún servidor.</p>
+    <div class="badges">
+      <span class="badge" id="badge-pw">🔐 Contraseñas: pendiente</span>
+      <span class="badge" id="badge-phish">🎣 Phishing: pendiente</span>
+      <span class="badge" id="badge-auth">🔑 Autenticación: pendiente</span>
+    </div>
+  </div>
+
+  <nav>
+    <div class="tab active" data-tab="pw">🔐 Contraseñas</div>
+    <div class="tab" data-tab="phish">🎣 Phishing</div>
+    <div class="tab" data-tab="auth">🔑 Autenticación</div>
+    <div class="tab" data-tab="resumen">📋 Resumen</div>
+  </nav>
+
+  <!-- ===== PANEL 1 ===== -->
+  <section class="panel active" id="panel-pw">
+    <h2>Estación 01 — Fortaleza de contraseñas</h2>
+    <p class="sub">Escribe una contraseña de práctica y observa en tiempo real qué tan difícil sería adivinarla. Analiza el patrón, no el texto: no uses aquí una contraseña real que utilices en otro lugar.</p>
+    <div class="note">⚠ No ingreses contraseñas reales de tus cuentas. Usa combinaciones de práctica para experimentar.</div>
+
+    <div class="pw-input-row">
+      <input type="password" id="pwInput" placeholder="Escribe una contraseña de práctica..." autocomplete="off">
+      <button class="pw-toggle" id="pwToggle">👁 Mostrar</button>
+    </div>
+
+    <div class="meter-shell"><div class="meter-fill" id="meterFill"></div></div>
+    <div class="meter-label">
+      <span id="meterText">Sin evaluar</span>
+      <span id="entropyText" style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink-soft);"></span>
+    </div>
+    <div class="formula" id="formulaText"></div>
+
+    <div class="checks" id="checks"></div>
+
+    <div class="crack-times">
+      <div class="crack-card">
+        <div class="k">Ataque en línea (con límite de intentos)</div>
+        <div class="v" id="timeOnline">—</div>
+      </div>
+      <div class="crack-card">
+        <div class="k">Ataque sin conexión (hardware rápido)</div>
+        <div class="v" id="timeOffline">—</div>
+      </div>
+    </div>
+
+    <h3 class="sec">🧪 Generador de contraseñas seguras</h3>
+    <p class="sub" style="margin-bottom:12px;">No memorices caracteres al azar: combina palabras que no se relacionen entre sí, más un número y un símbolo. Es más fácil de recordar y sigue siendo muy difícil de adivinar.</p>
+    <div class="gen-box">
+      <button class="pw-gen" id="genBtn">🎲 Generar sugerencia</button>
+      <span id="genOut">—</span>
+      <button class="pw-gen" id="copyBtn">📋 Copiar</button>
+      <span id="copyMsg">¡Copiado!</span>
+    </div>
+  </section>
+
+  <!-- ===== PANEL 2 ===== -->
+  <section class="panel" id="panel-phish">
+    <h2>Estación 02 — Detección de phishing</h2>
+    <p class="sub">Revisa cada mensaje como lo haría un investigador: remitente, urgencia, enlaces y ortografía. Decide si es un intento de phishing o un mensaje legítimo, y luego compara tu decisión con el análisis.</p>
+
+    <div class="url-tool">
+      <h3 class="sec" style="margin-top:0;padding-top:0;border-top:none;">🔍 Anatomía de un enlace</h3>
+      <p class="sub" style="margin-bottom:12px;">La regla de oro: el verdadero dueño de un sitio es la parte que está <b>justo antes de la extensión final</b> (.com, .co, .info...), leyendo el enlace de izquierda a derecha hasta la primera barra "/". Todo lo que va antes de eso es solo un subdominio, y cualquiera puede inventarlo.</p>
+      <div class="url-toggle">
+        <button class="btn small danger" id="showFake">Ver ejemplo falso</button>
+        <button class="btn small safe" id="showReal">Ver ejemplo legítimo</button>
+      </div>
+      <div class="url-display" id="urlDisplay"></div>
+      <div class="url-legend" id="urlLegend"></div>
+    </div>
+
+    <h3 class="sec">📬 Casos para investigar</h3>
+    <div class="score-bar">
+      <span>Puntaje: <b id="scoreText" style="color:var(--ink);">0 / 0</b></span>
+      <button id="resetPhish">↻ Reiniciar casos</button>
+    </div>
+
+    <div id="mailCards"></div>
+  </section>
+
+  <!-- ===== PANEL 3 ===== -->
+  <section class="panel" id="panel-auth">
+    <h2>Estación 03 — Autenticación</h2>
+    <p class="sub">Iniciar sesión no siempre depende solo de una contraseña. Estos son los tres tipos de "prueba de identidad" que existen, y una simulación de cómo funciona un segundo factor.</p>
+
+    <div class="factor-grid">
+      <div class="factor-card">
+        <div class="ico">🧠</div>
+        <h3>Algo que sabes</h3>
+        <p>Contraseña, PIN o respuesta secreta. Es el factor más común y también el más fácil de robar o adivinar.</p>
+      </div>
+      <div class="factor-card">
+        <div class="ico">📱</div>
+        <h3>Algo que tienes</h3>
+        <p>Tu celular, una llave física o una app generadora de códigos. Un atacante lo necesitaría físicamente.</p>
+      </div>
+      <div class="factor-card">
+        <div class="ico">👁</div>
+        <h3>Algo que eres</h3>
+        <p>Huella digital, rostro o voz. Es único de cada persona y difícil de replicar a distancia.</p>
+      </div>
+    </div>
+    <div class="callout">💡 Las <b>passkeys</b> (llaves de acceso) son la tendencia más reciente: combinan "algo que tienes" (tu celular) con "algo que eres" (tu huella o rostro) para reemplazar la contraseña por completo, sin nada que memorizar ni que puedan robarte por phishing.</div>
+
+    <h3 class="sec">🎮 Simulación de inicio de sesión</h3>
+    <div class="demo-box">
+      <div class="steps">
+        <div class="step" id="step1">1. Contraseña</div>
+        <div class="step" id="step2">2. Segundo factor</div>
+        <div class="step" id="step3">3. Resultado</div>
+      </div>
+
+      <div id="authStage1">
+        <p style="font-size:13px;margin-top:0;">Simula iniciar sesión con "algo que sabes":</p>
+        <input type="text" class="demo-input" id="fakePw" placeholder="Escribe cualquier contraseña de práctica">
+        <br>
+        <button class="btn" id="btnStage1">Iniciar sesión →</button>
+      </div>
+
+      <div id="authStage2" style="display:none;">
+        <p style="font-size:13px;margin-top:0;">Se generó un código de un solo uso — imagina que llega a tu celular:</p>
+        <div class="phone-mock">
+          <div style="font-size:10px;color:#9aa5ab;">CÓDIGO DE VERIFICACIÓN</div>
+          <div class="code" id="genCode">000000</div>
+          <div class="timer" id="codeTimer">Expira en 30s</div>
+        </div>
+        <input type="text" class="demo-input" id="codeInput" placeholder="Ingresa el código" maxlength="6">
+        <br>
+        <button class="btn" id="btnStage2">Verificar código →</button>
+        <button class="btn" id="btnRegen" style="display:none;">↻ Generar nuevo código</button>
+        <div class="demo-msg err" id="stage2Err">Código incorrecto o expirado. Intenta de nuevo o genera uno nuevo.</div>
+      </div>
+
+      <div id="authStage3" style="display:none;">
+        <div class="demo-msg ok show">
+          ✔ Acceso concedido. Nota algo importante: aunque alguien hubiera adivinado tu contraseña, no habría podido entrar sin el código de tu celular. Por eso el segundo factor protege incluso cuando la contraseña se filtra.
+        </div>
+        <button class="btn" id="btnRestartAuth" style="margin-top:12px;">↻ Repetir simulación</button>
+      </div>
+    </div>
+
+    <h3 class="sec">🧭 ¿Qué método elegirías?</h3>
+    <p class="sub" style="margin-bottom:14px;">Cada cuenta tiene un nivel de riesgo distinto. Elige el método de verificación que usarías en cada escenario y compara tu elección con el análisis.</p>
+    <div id="scenarios"></div>
+
+    <h3 class="sec">📊 Comparación de métodos</h3>
+    <table class="cmp">
+      <tr><th>Método</th><th>Ventaja principal</th><th>Riesgo principal</th></tr>
+      <tr><td>Código por SMS</td><td>Fácil de usar, no requiere apps</td><td>Vulnerable si clonan tu chip (SIM swap)</td></tr>
+      <tr><td>App autenticadora</td><td>Funciona sin señal, más difícil de interceptar</td><td>Si pierdes el celular sin respaldo, pierdes acceso</td></tr>
+      <tr><td>Llave de seguridad física</td><td>Muy resistente al phishing</td><td>Cuesta dinero y se puede perder u olvidar</td></tr>
+      <tr><td>Passkey (huella/rostro)</td><td>Sin contraseña que robar; resistente a phishing</td><td>Depende del soporte del dispositivo y del servicio</td></tr>
+    </table>
+  </section>
+
+  <!-- ===== PANEL 4: RESUMEN ===== -->
+  <section class="panel" id="panel-resumen">
+    <h2>Informe de cierre de caso</h2>
+    <p class="sub">Resumen de lo trabajado en las tres estaciones. Útil para proyectar en clase o para que cada estudiante lo imprima como evidencia de participación.</p>
+
+    <div class="summary-fields">
+      <label>Nombre del agente (estudiante)
+        <input type="text" id="sumName" placeholder="Escribe tu nombre">
+      </label>
+      <label>Grupo / curso
+        <input type="text" id="sumGroup" placeholder="Ej: 8°A">
+      </label>
+      <div class="sum-date">Fecha: <span id="sumDate"></span></div>
+    </div>
+
+    <div class="sum-cards">
+      <div class="sum-card" id="sumPw">
+        <div class="sum-ico">🔐</div>
+        <div>
+          <div class="sum-title">Fortaleza de contraseñas</div>
+          <div class="sum-detail" id="sumPwDetail">Aún no se ha evaluado ninguna contraseña de práctica.</div>
+        </div>
+      </div>
+      <div class="sum-card" id="sumPhish">
+        <div class="sum-ico">🎣</div>
+        <div>
+          <div class="sum-title">Detección de phishing</div>
+          <div class="sum-detail" id="sumPhishDetail">Aún no se han revisado los casos.</div>
+        </div>
+      </div>
+      <div class="sum-card" id="sumAuth">
+        <div class="sum-ico">🔑</div>
+        <div>
+          <div class="sum-title">Autenticación</div>
+          <div class="sum-detail" id="sumAuthDetail">Aún no se ha completado la simulación de segundo factor.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sum-overall" id="sumOverall">Estaciones completadas: 0 / 3</div>
+
+    <button class="btn" id="printBtn">🖨 Imprimir informe</button>
+  </section>
+
+  <footer>Laboratorio con fines educativos — CiberAgencia · Todo el análisis ocurre localmente en tu navegador.</footer>
+</div>
+
+<script>
+/* ================= TABS ================= */
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('panel-'+tab.dataset.tab).classList.add('active');
+  });
+});
+
+/* ================= PROGRESS BADGES ================= */
+function markDone(id, label){
+  const el = document.getElementById(id);
+  el.textContent = label;
+  el.classList.add('done');
+}
+
+/* ================= SUMMARY STATE ================= */
+const labState = {
+  pwCategory: null,
+  pwEntropy: 0,
+  phishScore: 0,
+  phishAnswered: 0,
+  phishTotal: 0,
+  authDone: false
+};
+
+function updateSummary(){
+  // Password card
+  const pwCard = document.getElementById('sumPw');
+  const pwDetail = document.getElementById('sumPwDetail');
+  if(labState.pwCategory){
+    pwCard.classList.add('complete'); pwCard.classList.remove('pending');
+    pwDetail.textContent = `Última contraseña de práctica evaluada: "${labState.pwCategory}" (≈ ${Math.round(labState.pwEntropy)} bits de entropía).`;
+  } else {
+    pwCard.classList.add('pending');
+    pwDetail.textContent = "Aún no se ha evaluado ninguna contraseña de práctica.";
+  }
+
+  // Phishing card
+  const phishCard = document.getElementById('sumPhish');
+  const phishDetail = document.getElementById('sumPhishDetail');
+  if(labState.phishAnswered > 0){
+    const complete = labState.phishAnswered === labState.phishTotal;
+    phishCard.classList.toggle('complete', complete);
+    phishCard.classList.toggle('pending', !complete);
+    phishDetail.textContent = `Casos revisados: ${labState.phishAnswered} / ${labState.phishTotal}. Acertados: ${labState.phishScore} / ${labState.phishAnswered}.`;
+  } else {
+    phishCard.classList.add('pending');
+    phishDetail.textContent = "Aún no se han revisado los casos.";
+  }
+
+  // Auth card
+  const authCard = document.getElementById('sumAuth');
+  const authDetail = document.getElementById('sumAuthDetail');
+  if(labState.authDone){
+    authCard.classList.add('complete'); authCard.classList.remove('pending');
+    authDetail.textContent = "Simulación de segundo factor completada exitosamente.";
+  } else {
+    authCard.classList.add('pending');
+    authDetail.textContent = "Aún no se ha completado la simulación de segundo factor.";
+  }
+
+  const doneCount = (labState.pwCategory ? 1:0) + (labState.phishAnswered===labState.phishTotal && labState.phishTotal>0 ? 1:0) + (labState.authDone?1:0);
+  document.getElementById('sumOverall').textContent = `Estaciones completadas: ${doneCount} / 3`;
+}
+
+document.getElementById('sumDate').textContent = new Date().toLocaleDateString('es-CO', {year:'numeric', month:'long', day:'numeric'});
+document.getElementById('printBtn').addEventListener('click', ()=> window.print());
+
+/* ================= MODULE 1: PASSWORD STRENGTH ================= */
+const COMMON_PW = ["123456","password","123456789","12345","12345678","qwerty","abc123","111111",
+  "123123","admin","letmein","welcome","monkey","dragon","contraseña","clave123","iloveyou",
+  "sunshine","password1","1234","000000","qwerty123","football","master","12345678910","1q2w3e4r"];
+
+const DICT_WORDS = ["amor","futbol","dios","familia","colegio","estudiante","perro","gato","sol",
+  "luna","estrella","angel","princesa","superman","batman","messi","madrid","real","junio","enero",
+  "verano","navidad","secreto","mundo","vida","corazon"];
+
+function hasSequential(pw){
+  const seqs = ["abcdefghijklmnopqrstuvwxyz","0123456789","qwertyuiop"];
+  const low = pw.toLowerCase();
+  for(const seq of seqs){
+    for(let i=0;i<=seq.length-4;i++){
+      const chunk = seq.slice(i,i+4);
+      const rev = chunk.split('').reverse().join('');
+      if(low.includes(chunk) || low.includes(rev)) return true;
+    }
+  }
+  return false;
+}
+
+function hasDictionaryWord(pw){
+  const low = pw.toLowerCase();
+  return DICT_WORDS.some(w => low.includes(w));
+}
+
+function formatTime(seconds){
+  if(seconds < 1) return "instantáneo";
+  if(seconds<60) return Math.round(seconds)+" segundos";
+  if(seconds<3600) return Math.round(seconds/60)+" minutos";
+  if(seconds<86400) return Math.round(seconds/3600)+" horas";
+  if(seconds<31536000) return Math.round(seconds/86400)+" días";
+  if(seconds<3153600000) return Math.round(seconds/31536000)+" años";
+  if(seconds<3153600000000) return Math.round(seconds/3153600000)+" siglos";
+  return "billones de años";
+}
+
+function analyzePassword(pw){
+  const length = pw.length;
+  const hasLower = /[a-z]/.test(pw);
+  const hasUpper = /[A-Z]/.test(pw);
+  const hasDigit = /[0-9]/.test(pw);
+  const hasSymbol = /[^a-zA-Z0-9]/.test(pw);
+  const isCommon = COMMON_PW.includes(pw.toLowerCase());
+  const seq = hasSequential(pw);
+  const repeated = /(.)\1{2,}/.test(pw);
+  const dict = hasDictionaryWord(pw);
+  const longEnough = length >= 12;
+
+  let charset = (hasLower?26:0)+(hasUpper?26:0)+(hasDigit?10:0)+(hasSymbol?32:0);
+  if(charset===0) charset=1;
+  let entropy = length * Math.log2(charset);
+  if(isCommon) entropy = Math.min(entropy, 8);
+  if(seq) entropy *= 0.55;
+  if(repeated) entropy *= 0.75;
+  if(dict && !isCommon) entropy *= 0.8;
+
+  let category, color;
+  if(entropy < 28){category="Muy débil"; color="var(--stamp-red)";}
+  else if(entropy < 40){category="Débil"; color="#c9622e";}
+  else if(entropy < 60){category="Moderada"; color="var(--amber)";}
+  else if(entropy < 80){category="Fuerte"; color="#5a8a49";}
+  else {category="Muy fuerte"; color="var(--safe-dark)";}
+
+  const guesses = Math.pow(2, entropy) / 2;
+  const secOnline = guesses / 100;
+  const secOffline = guesses / 1e10;
+
+  return {length,hasLower,hasUpper,hasDigit,hasSymbol,isCommon,seq,repeated,dict,longEnough,
+    entropy, category, color, secOnline, secOffline, charset};
+}
+
+const checksEl = document.getElementById('checks');
+const pwInput = document.getElementById('pwInput');
+const meterFill = document.getElementById('meterFill');
+const meterText = document.getElementById('meterText');
+const entropyText = document.getElementById('entropyText');
+const formulaText = document.getElementById('formulaText');
+const timeOnline = document.getElementById('timeOnline');
+const timeOffline = document.getElementById('timeOffline');
+let pwStationDone = false;
+
+function renderChecks(r){
+  const items = [
+    [r.longEnough, "Al menos 12 caracteres"],
+    [r.hasUpper && r.hasLower, "Mayúsculas y minúsculas"],
+    [r.hasDigit, "Incluye números"],
+    [r.hasSymbol, "Incluye símbolos (!@#$...)"],
+    [!r.isCommon, "No está en la lista de contraseñas comunes"],
+    [!r.dict, "No contiene palabras de diccionario reconocibles"],
+    [!r.seq, "Sin secuencias obvias (abcd, 1234)"],
+    [!r.repeated, "Sin caracteres repetidos (aaa, 111)"]
+  ];
+  checksEl.innerHTML = items.map(([ok,label])=>
+    `<div class="check-item ${ok?'ok':'bad'}"><span class="mark">${ok?'✔':'✘'}</span>${label}</div>`
+  ).join('');
+}
+
+pwInput.addEventListener('input', ()=>{
+  const pw = pwInput.value;
+  if(!pw){
+    meterFill.style.width="0%"; meterText.textContent="Sin evaluar"; entropyText.textContent="";
+    checksEl.innerHTML=""; timeOnline.textContent="—"; timeOffline.textContent="—"; formulaText.textContent="";
+    return;
+  }
+  const r = analyzePassword(pw);
+  meterFill.style.width = Math.min(r.entropy/80*100,100)+"%";
+  meterFill.style.background = r.color;
+  meterText.textContent = r.category;
+  meterText.style.color = r.color;
+  entropyText.textContent = "≈ "+Math.round(r.entropy)+" bits de entropía";
+  formulaText.textContent = `longitud (${r.length}) × log2(conjunto de ${r.charset} caracteres posibles) → ajustado por patrones detectados`;
+  renderChecks(r);
+  timeOnline.textContent = formatTime(r.secOnline);
+  timeOffline.textContent = formatTime(r.secOffline);
+
+  if((r.category==="Fuerte" || r.category==="Muy fuerte") && !pwStationDone){
+    pwStationDone = true;
+    markDone('badge-pw','🔐 Contraseñas: completa ✔');
+  }
+
+  labState.pwCategory = r.category;
+  labState.pwEntropy = r.entropy;
+  updateSummary();
+});
+
+document.getElementById('pwToggle').addEventListener('click', ()=>{
+  const btn = document.getElementById('pwToggle');
+  if(pwInput.type==="password"){ pwInput.type="text"; btn.textContent="🙈 Ocultar"; }
+  else { pwInput.type="password"; btn.textContent="👁 Mostrar"; }
+});
+
+function generateStrongPassword(){
+  const words = ["nube","tigre","rio","monte","cristal","cohete","bosque","trueno","atlas","zafiro","cometa","ambar","lince","cuervo","delta","nova"];
+  let w1 = words[Math.floor(Math.random()*words.length)];
+  let w2 = words[Math.floor(Math.random()*words.length)];
+  while(w2===w1) w2 = words[Math.floor(Math.random()*words.length)];
+  const num = Math.floor(Math.random()*90+10);
+  const symbols = "!@#$%&*?";
+  const sym = symbols[Math.floor(Math.random()*symbols.length)];
+  w1 = w1.charAt(0).toUpperCase()+w1.slice(1);
+  return `${w1}${sym}${w2}${num}`;
+}
+
+document.getElementById('genBtn').addEventListener('click', ()=>{
+  const pw = generateStrongPassword();
+  document.getElementById('genOut').textContent = pw;
+});
+
+document.getElementById('copyBtn').addEventListener('click', ()=>{
+  const val = document.getElementById('genOut').textContent;
+  if(val === "—") return;
+  const msg = document.getElementById('copyMsg');
+  try{
+    navigator.clipboard.writeText(val).then(()=>{
+      msg.style.opacity = 1;
+      setTimeout(()=>msg.style.opacity=0, 1500);
+    }).catch(()=>{});
+  }catch(e){}
+});
+
+/* ================= MODULE 2: URL ANATOMY ================= */
+const urlDisplay = document.getElementById('urlDisplay');
+const urlLegend = document.getElementById('urlLegend');
+
+function renderFakeUrl(){
+  urlDisplay.innerHTML =
+    `<span class="url-part part-protocol" title="El protocolo https no garantiza legitimidad: el phishing también lo usa.">https://</span>` +
+    `<span class="url-part part-sub" title="Subdominio inventado que imita el nombre del banco. Cualquiera puede crear un subdominio así.">accounts-bancoandino</span>.` +
+    `<span class="url-part part-domain-bad" title="Este es el dominio REAL que registró el atacante — no tiene relación con el banco.">verificar-seguridad</span>` +
+    `<span class="url-part part-tld" title="Extensión inusual para un servicio bancario oficial.">.info</span>` +
+    `<span class="url-part part-path" title="Ruta dentro del sitio.">/login</span>`;
+  urlLegend.innerHTML = `<b>⚠ Dominio real:</b> verificar-seguridad.info — no pertenece al banco, aunque el subdominio diga "bancoandino". El nombre del banco fue puesto ahí solo para engañar a simple vista.`;
+}
+function renderRealUrl(){
+  urlDisplay.innerHTML =
+    `<span class="url-part part-protocol" title="Protocolo seguro estándar.">https://</span>` +
+    `<span class="url-part part-sub" title="Subdominio estándar, muy común en sitios legítimos.">www</span>.` +
+    `<span class="url-part part-domain-ok" title="Este es el dominio real: el nombre de la empresa está justo antes de la extensión.">bancoandino</span>` +
+    `<span class="url-part part-tld" title="Extensión conocida y coherente con una empresa.">.com</span>` +
+    `<span class="url-part part-path" title="Ruta dentro del sitio.">/login</span>`;
+  urlLegend.innerHTML = `<b>✔ Dominio real:</b> bancoandino.com — el nombre de la empresa aparece justo antes de la extensión final, que es donde siempre hay que verificar.`;
+}
+document.getElementById('showFake').addEventListener('click', renderFakeUrl);
+document.getElementById('showReal').addEventListener('click', renderRealUrl);
+renderFakeUrl();
+
+/* ================= MODULE 2: PHISHING CASES ================= */
+const CASES = [
+  {
+    tag:"Suplantación bancaria",
+    remitente: "BancoAndino <soporte@bancoandino-verificacion.com>",
+    asunto: "⚠ Tu cuenta será suspendida en 24 horas",
+    cuerpo: "Estimado cliente, hemos detectado actividad inusual en tu cuenta. Para evitar la suspensión inmediata, verifica tus datos ahora haciendo clic en el siguiente enlace.",
+    enlace: "hxxp://bancoandino-verificacion.com/login?id=8823",
+    esPhishing: true,
+    pistas: [
+      "El dominio no es el oficial del banco (agrega palabras como \"verificacion\")",
+      "Genera urgencia extrema con un plazo de 24 horas",
+      "Usa un saludo genérico (\"Estimado cliente\") en vez de tu nombre",
+      "Pide hacer clic para \"verificar datos\", algo que un banco real no solicita por correo"
+    ]
+  },
+  {
+    tag:"Comunicación escolar",
+    remitente: "Prof. Marcela Ríos <marcela.rios@colegio.edu.co>",
+    asunto: "Recordatorio: entrega del proyecto de Ciencias",
+    cuerpo: "Hola equipo, les recuerdo que la entrega del proyecto es el viernes. Cualquier duda me escriben por este mismo correo o en la clase de mañana.",
+    enlace: "(sin enlaces)",
+    esPhishing: false,
+    pistas: [
+      "El remitente es una persona conocida con correo institucional coherente",
+      "No pide contraseñas, datos personales ni clics urgentes",
+      "El tono y el contenido son consistentes con el contexto escolar",
+      "No hay enlaces sospechosos ni archivos inesperados"
+    ]
+  },
+  {
+    tag:"Premio falso",
+    remitente: "MegaTienda Premios <promos@megatienda-premios.net>",
+    asunto: "🎉 ¡FELICIDADES! Ganaste un premio sorpresa",
+    cuerpo: "Has sido seleccionado al azar para recibir un premio especial. Reclama tu premio antes de que expire ingresando tus datos de tarjeta para el envío.",
+    enlace: "hxxp://bit.ly/premio-ya-2024",
+    esPhishing: true,
+    pistas: [
+      "Ofrece un premio que nunca solicitaste",
+      "Usa un enlace acortado que oculta el destino real",
+      "Pide datos de tarjeta para \"reclamar\" algo gratuito, lo cual no tiene sentido",
+      "Crea presión con un plazo de expiración"
+    ]
+  },
+  {
+    tag:"Cuenta universitaria",
+    remitente: "Cuenta Universitaria <no-responder@correo-universidad.edu>",
+    asunto: "Confirmación: tu contraseña fue restablecida",
+    cuerpo: "Este es un aviso automático para confirmarte que la contraseña de tu cuenta fue cambiada exitosamente hace unos minutos. Si no fuiste tú, contacta a la mesa de ayuda desde el portal oficial.",
+    enlace: "(sin enlaces, solo información)",
+    esPhishing: false,
+    pistas: [
+      "Es una notificación informativa, no pide ninguna acción con enlaces",
+      "El dominio corresponde a la institución real",
+      "No solicita ingresar la contraseña ni datos personales",
+      "Da instrucciones de contacto seguras (ir al portal oficial, no un enlace en el correo)"
+    ]
+  },
+  {
+    tag:"Soporte técnico falso",
+    remitente: "Soporte Técnico <alertas@soporte-pc-seguro.info>",
+    asunto: "Tu computador tiene un virus detectado",
+    cuerpo: "Nuestro sistema detectó actividad de virus en tu equipo. Descarga inmediatamente la herramienta de limpieza para evitar la pérdida de tus archivos.",
+    enlace: "hxxp://soporte-pc-seguro.info/descargar-limpiador.exe",
+    esPhishing: true,
+    pistas: [
+      "Nadie puede detectar virus en tu computador por correo electrónico",
+      "Pide descargar un archivo ejecutable (.exe) de un dominio desconocido",
+      "Genera miedo (\"pérdida de tus archivos\") para apurar la acción",
+      "El dominio no pertenece a ninguna empresa de soporte reconocida"
+    ]
+  },
+  {
+    tag:"Recibo de compra",
+    remitente: "StreamPlus <recibos@streamplus.com>",
+    asunto: "Tu recibo de pago mensual",
+    cuerpo: "Gracias por tu pago. A continuación el resumen: Plan Estándar, $10.99, cobrado a tu método de pago habitual. Puedes ver el historial completo desde la app.",
+    enlace: "(sin enlaces, solo informativo)",
+    esPhishing: false,
+    pistas: [
+      "Es un recibo informativo típico, no solicita ninguna acción urgente",
+      "No pide iniciar sesión desde un enlace en el correo",
+      "El dominio coincide con el servicio mencionado",
+      "El monto y el contenido son coherentes con un cobro esperado"
+    ]
+  },
+  {
+    tag:"Redes sociales",
+    remitente: "Soporte InstaConecta <seguridad@instaconecta-cuentas.com>",
+    asunto: "Alguien intentó iniciar sesión en tu cuenta",
+    cuerpo: "Detectamos un inicio de sesión sospechoso desde otro país. Confirma que eres tú ingresando a tu cuenta desde este enlace para evitar que la cierren.",
+    enlace: "hxxp://instaconecta-cuentas.com/verificar-acceso",
+    esPhishing: true,
+    pistas: [
+      "El dominio agrega \"-cuentas\", distinto al dominio oficial de la red social",
+      "Genera miedo con el cierre de la cuenta",
+      "Te pide iniciar sesión desde un enlace en vez de abrir la app directamente",
+      "No especifica desde qué país fue el supuesto intento, dato que sí daría un aviso real"
+    ]
+  },
+  {
+    tag:"Trabajo en casa",
+    remitente: "RRHH Global <contrataciones@rrhh-global-empleos.net>",
+    asunto: "Oferta de empleo: $3.000.000 mensuales, trabajo remoto",
+    cuerpo: "Buscamos personas para trabajo desde casa, sin experiencia. Para iniciar el proceso, envíanos tu número de cédula y una foto de tu documento de identidad.",
+    enlace: "hxxp://rrhh-global-empleos.net/postular",
+    esPhishing: true,
+    pistas: [
+      "Promete un pago alto por poco esfuerzo, una señal clásica de estafa",
+      "Pide documento de identidad antes de cualquier entrevista o proceso real",
+      "El dominio no corresponde a ninguna empresa verificable",
+      "No hay descripción real del cargo ni de la empresa contratante"
+    ]
+  },
+  {
+    tag:"Plataforma educativa",
+    remitente: "Aula Virtual <notificaciones@aulavirtual-colegio.edu.co>",
+    asunto: "Nueva tarea publicada en Matemáticas",
+    cuerpo: "El profesor Torres publicó una nueva tarea con fecha de entrega el 12 de agosto. Ingresa a la plataforma desde tu usuario habitual para ver los detalles.",
+    enlace: "(sin enlaces, indica ingresar por la app oficial)",
+    esPhishing: false,
+    pistas: [
+      "Dominio institucional coherente con el colegio",
+      "No incluye un enlace directo, sino que indica entrar por la vía habitual",
+      "El contenido es específico y verificable (materia, profesor, fecha)",
+      "No solicita contraseñas ni datos personales"
+    ]
+  }
+];
+
+let score = 0, answered = 0;
+const mailCardsEl = document.getElementById('mailCards');
+const scoreText = document.getElementById('scoreText');
+
+function buildMailCards(){
+  score = 0; answered = 0;
+  scoreText.textContent = "0 / "+CASES.length;
+  labState.phishScore = 0;
+  labState.phishAnswered = 0;
+  labState.phishTotal = CASES.length;
+  if(typeof updateSummary === "function") updateSummary();
+  mailCardsEl.innerHTML = "";
+  CASES.forEach((c, idx)=>{
+    const card = document.createElement('div');
+    card.className = "mail-card";
+    card.innerHTML = `
+      <div class="stamp phish" id="stamp-${idx}-phish">PHISHING</div>
+      <div class="stamp legit" id="stamp-${idx}-legit">LEGÍTIMO</div>
+      <span class="tag">${c.tag}</span>
+      <div class="mail-head"><b>De:</b> ${c.remitente}</div>
+      <div class="mail-subject">${c.asunto}</div>
+      <div class="mail-body">${c.cuerpo}</div>
+      <div class="mail-link">${c.enlace}</div>
+      <div class="mail-actions">
+        <button class="btn danger" data-idx="${idx}" data-guess="true">🎣 Es phishing</button>
+        <button class="btn safe" data-idx="${idx}" data-guess="false">✅ Es legítimo</button>
+      </div>
+      <div class="verdict" id="verdict-${idx}"></div>
+    `;
+    mailCardsEl.appendChild(card);
+  });
+  mailCardsEl.querySelectorAll('button[data-guess]').forEach(btn=>{
+    btn.addEventListener('click', onGuess);
+  });
+}
+
+function onGuess(e){
+  const idx = e.target.dataset.idx;
+  const guess = e.target.dataset.guess === "true";
+  const c = CASES[idx];
+  const correct = guess === c.esPhishing;
+  if(correct) score++;
+  answered++;
+  scoreText.textContent = score+" / "+CASES.length+"  ("+answered+" revisados)";
+
+  const card = e.target.closest('.mail-card');
+  card.querySelectorAll('button[data-guess]').forEach(b=>b.disabled=true);
+  document.getElementById(`stamp-${idx}-${c.esPhishing?'phish':'legit'}`).classList.add('show');
+
+  const verdict = document.getElementById('verdict-'+idx);
+  verdict.className = "verdict show " + (correct ? "correct" : "wrong");
+  verdict.innerHTML = `<b>${correct ? "✔ Correcto." : "✘ No exactamente."}</b> Este mensaje ${c.esPhishing ? "SÍ es phishing" : "es legítimo"}. Señales clave:
+    <ul>${c.pistas.map(p=>`<li>${p}</li>`).join('')}</ul>`;
+
+  if(answered === CASES.length){
+    markDone('badge-phish', `🎣 Phishing: completa (${score}/${CASES.length}) ✔`);
+  }
+
+  labState.phishScore = score;
+  labState.phishAnswered = answered;
+  labState.phishTotal = CASES.length;
+  updateSummary();
+}
+
+document.getElementById('resetPhish').addEventListener('click', buildMailCards);
+buildMailCards();
+
+/* ================= MODULE 3: AUTH DEMO ================= */
+let currentCode = "";
+let timerInterval = null;
+let timeLeft = 30;
+
+function setStep(n){
+  ['step1','step2','step3'].forEach((id,i)=>{
+    const el = document.getElementById(id);
+    el.classList.remove('active','done');
+    if(i+1 < n) el.classList.add('done');
+    if(i+1 === n) el.classList.add('active');
+  });
+}
+
+function generateCode(){
+  currentCode = String(Math.floor(100000 + Math.random()*900000));
+  document.getElementById('genCode').textContent = currentCode;
+  timeLeft = 30;
+  document.getElementById('btnRegen').style.display = "none";
+  document.getElementById('btnStage2').disabled = false;
+  document.getElementById('codeInput').disabled = false;
+  clearInterval(timerInterval);
+  timerInterval = setInterval(()=>{
+    timeLeft--;
+    const t = document.getElementById('codeTimer');
+    if(timeLeft > 0){
+      t.textContent = "Expira en "+timeLeft+"s";
+    } else {
+      t.textContent = "Código expirado";
+      clearInterval(timerInterval);
+      document.getElementById('btnRegen').style.display = "inline-block";
+      document.getElementById('btnStage2').disabled = true;
+      document.getElementById('codeInput').disabled = true;
+    }
+  },1000);
+}
+
+document.getElementById('btnStage1').addEventListener('click', ()=>{
+  if(!document.getElementById('fakePw').value){ return; }
+  document.getElementById('authStage1').style.display = "none";
+  document.getElementById('authStage2').style.display = "block";
+  setStep(2);
+  generateCode();
+});
+
+document.getElementById('btnRegen').addEventListener('click', generateCode);
+
+document.getElementById('btnStage2').addEventListener('click', ()=>{
+  const val = document.getElementById('codeInput').value.trim();
+  const err = document.getElementById('stage2Err');
+  if(val === currentCode && timeLeft > 0){
+    clearInterval(timerInterval);
+    document.getElementById('authStage2').style.display = "none";
+    document.getElementById('authStage3').style.display = "block";
+    setStep(3);
+    err.classList.remove('show');
+    markDone('badge-auth','🔑 Autenticación: completa ✔');
+    labState.authDone = true;
+    updateSummary();
+  } else {
+    err.classList.add('show');
+  }
+});
+
+document.getElementById('btnRestartAuth').addEventListener('click', ()=>{
+  document.getElementById('authStage3').style.display = "none";
+  document.getElementById('authStage1').style.display = "block";
+  document.getElementById('fakePw').value = "";
+  document.getElementById('codeInput').value = "";
+  document.getElementById('stage2Err').classList.remove('show');
+  setStep(1);
+  clearInterval(timerInterval);
+});
+
+setStep(1);
+
+/* ================= MODULE 3: SCENARIOS ================= */
+const SCENARIOS = [
+  {
+    contexto: "Tu cuenta de red social personal, uso diario y bajo riesgo económico.",
+    mejor: "App autenticadora",
+    feedback: {
+      "SMS": "Funciona, pero es vulnerable a SIM swapping. Una app autenticadora da más seguridad con casi el mismo esfuerzo.",
+      "App autenticadora": "✔ Buena elección: seguridad sólida sin necesitar hardware adicional para una cuenta de riesgo moderado.",
+      "Llave física": "Es una opción excelente, aunque probablemente sea más protección de la que necesitas para esta cuenta."
+    }
+  },
+  {
+    contexto: "La cuenta bancaria donde manejas tus ahorros.",
+    mejor: "Llave física",
+    feedback: {
+      "SMS": "Es mejor que nada, pero para dinero real es el eslabón más débil frente a ataques de SIM swapping.",
+      "App autenticadora": "Buena opción y mucho más segura que SMS, aunque una llave física ofrece la máxima resistencia al phishing.",
+      "Llave física": "✔ Ideal: para cuentas de alto valor, una llave física es prácticamente inmune al phishing remoto."
+    }
+  },
+  {
+    contexto: "Un correo institucional que a veces revisas en un computador compartido de sala de cómputo.",
+    mejor: "App autenticadora",
+    feedback: {
+      "SMS": "Riesgoso si el número no está siempre contigo o si el mensaje queda visible en pantallas compartidas.",
+      "App autenticadora": "✔ Recomendado: el código vive solo en tu celular personal, ideal si usas computadores compartidos.",
+      "Llave física": "Puede perderse fácilmente en un entorno compartido, y no siempre hay puertos USB disponibles."
+    }
+  }
+];
+
+function buildScenarios(){
+  const container = document.getElementById('scenarios');
+  container.innerHTML = "";
+  SCENARIOS.forEach((s, idx)=>{
+    const div = document.createElement('div');
+    div.className = "scenario";
+    div.innerHTML = `
+      <div class="ctx"><b>Escenario ${idx+1}:</b> ${s.contexto}</div>
+      <div class="opts">
+        <button data-opt="SMS" data-idx="${idx}">SMS</button>
+        <button data-opt="App autenticadora" data-idx="${idx}">App autenticadora</button>
+        <button data-opt="Llave física" data-idx="${idx}">Llave física</button>
+      </div>
+      <div class="fb" id="fb-${idx}"></div>
+    `;
+    container.appendChild(div);
+  });
+  container.querySelectorAll('button[data-opt]').forEach(btn=>{
+    btn.addEventListener('click', (e)=>{
+      const idx = e.target.dataset.idx;
+      const opt = e.target.dataset.opt;
+      const s = SCENARIOS[idx];
+      const scenarioDiv = e.target.closest('.scenario');
+      scenarioDiv.querySelectorAll('button[data-opt]').forEach(b=>{
+        b.classList.remove('picked-best','picked-ok');
+      });
+      e.target.classList.add(opt === s.mejor ? 'picked-best' : 'picked-ok');
+      const fb = document.getElementById('fb-'+idx);
+      fb.classList.add('show');
+      fb.textContent = s.feedback[opt];
+    });
+  });
+}
+buildScenarios();
+</script>
+</body>
+</html>
